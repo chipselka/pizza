@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slice of Heaven — Wood-Fired Pizzeria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ───────────────────────────────────────────
+       DESIGN TOKENS
+    ─────────────────────────────────────────── */
+    :root {
+      --red:        #C0392B;
+      --red-dark:   #962d22;
+      --gold:       #D4A017;
+      --gold-light: #f0c040;
+      --cream:      #FFF8E7;
+      --cream-dark: #f5edce;
+      --brown:      #3E1F00;
+      --brown-mid:  #6b3a10;
+      --white:      #ffffff;
+
+      --ff-heading: 'Playfair Display', Georgia, serif;
+      --ff-body:    'Lato', Arial, sans-serif;
+
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-spring:    cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ───────────────────────────────────────────
+       RESET
+    ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--ff-body);
+      background: var(--cream);
+      color: var(--brown);
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a  { text-decoration: none; color: inherit; }
+
+    /* ───────────────────────────────────────────
+       SCROLL ANIMATIONS
+    ─────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.75s var(--ease-out-quart),
+                  transform 0.75s var(--ease-out-quart);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-50px);
+      transition: opacity 0.8s var(--ease-out-quart),
+                  transform 0.8s var(--ease-out-quart);
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(50px);
+      transition: opacity 0.8s var(--ease-out-quart),
+                  transform 0.8s var(--ease-out-quart);
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+    .delay-6 { transition-delay: 0.6s; }
+
+    /* ───────────────────────────────────────────
+       SECTION LABEL
+    ─────────────────────────────────────────── */
+    .section-label {
+      display: inline-block;
+      font-family: var(--ff-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: var(--ff-heading);
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 900;
+      color: var(--brown);
+      line-height: 1.15;
+    }
+    .section-title span { color: var(--red); }
+
+    /* ───────────────────────────────────────────
+       NAV
+    ─────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      padding: 1.25rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.4s, box-shadow 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(62,31,0,0.97);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+      padding: 0.85rem 5vw;
+    }
+    .nav-logo {
+      font-family: var(--ff-heading);
+      font-size: 1.6rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,248,231,0.85);
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width 0.3s var(--ease-out-quart);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--red);
+      color: var(--cream) !important;
+      padding: 0.5rem 1.4rem;
+      border-radius: 50px;
+      transition: background 0.2s, transform 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--red-dark) !important; transform: scale(1.05); }
+    .nav-cta::after { display: none !important; }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--cream);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: var(--brown);
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        font-size: 1.4rem;
+        z-index: 998;
+      }
+    }
+
+    /* ───────────────────────────────────────────
+       HERO
+    ─────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--brown);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: -10%;
+      background-image: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600&auto=format&fit=crop&q=80');
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.1);
+      will-change: transform;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(62,31,0,0.78) 0%,
+        rgba(62,31,0,0.55) 50%,
+        rgba(192,57,43,0.35) 100%
+      );
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      max-width: 900px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--brown);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.8s var(--ease-out-quart) both;
+    }
+    .hero-title {
+      font-family: var(--ff-heading);
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.05;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.9s 0.2s var(--ease-out-quart) both;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+      display: block;
+    }
+    .hero-tagline {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: rgba(255,248,231,0.82);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.9s 0.4s var(--ease-out-quart) both;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.9s 0.6s var(--ease-out-quart) both;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.25s var(--ease-spring), box-shadow 0.25s, background 0.2s, color 0.2s;
+    }
+    .btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+    .btn-primary { background: var(--red); color: var(--cream); border-color: var(--red); }
+    .btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+    .btn-outline { background: transparent; color: var(--cream); border-color: rgba(255,248,231,0.5); }
+    .btn-outline:hover { background: rgba(255,248,231,0.1); border-color: var(--cream); }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: rgba(255,248,231,0.6);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      animation: fadeIn 1s 1.2s both;
+    }
+    .hero-scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, rgba(255,248,231,0.5));
+      animation: scrollPulse 2s infinite;
+    }
+
+    /* ───────────────────────────────────────────
+       FLOATING PARTICLES
+    ─────────────────────────────────────────── */
+    .particles-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatParticle linear infinite;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    /* ───────────────────────────────────────────
+       STRIP / DIVIDER
+    ─────────────────────────────────────────── */
+    .strip {
+      background: var(--brown);
+      color: var(--cream);
+      padding: 1rem 5vw;
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .strip-inner {
+      display: flex;
+      gap: 3rem;
+      animation: ticker 20s linear infinite;
+    }
+    .strip-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .strip-item .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* ───────────────────────────────────────────
+       MENU
+    ─────────────────────────────────────────── */
+    #menu {
+      padding: 7rem 5vw;
+      background: var(--cream);
+    }
+    .menu-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .menu-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(62,31,0,0.08);
+      transition: transform 0.35s var(--ease-spring),
+                  box-shadow 0.35s;
+      cursor: pointer;
+    }
+    .menu-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 50px rgba(62,31,0,0.18);
+    }
+    .menu-card-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      transition: transform 0.5s var(--ease-out-quart);
+    }
+    .menu-card:hover .menu-card-img { transform: scale(1.07); }
+    .menu-card-img-wrap { overflow: hidden; position: relative; }
+    .menu-card-badge {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: var(--gold);
+      color: var(--brown);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border-radius: 50px;
+    }
+    .menu-card-body {
+      padding: 1.5rem;
+    }
+    .menu-card-name {
+      font-family: var(--ff-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--brown);
+      margin-bottom: 0.4rem;
+    }
+    .menu-card-desc {
+      font-size: 0.88rem;
+      color: var(--brown-mid);
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+    .menu-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .menu-card-price {
+      font-family: var(--ff-heading);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--red);
+    }
+    .menu-card-order {
+      background: var(--brown);
+      color: var(--cream);
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s var(--ease-spring);
+    }
+    .menu-card-order:hover { background: var(--red); transform: scale(1.06); }
+
+    /* ───────────────────────────────────────────
+       ABOUT
+    ─────────────────────────────────────────── */
+    #about {
+      padding: 7rem 5vw;
+      background: var(--cream-dark);
+      overflow: hidden;
+    }
+    .about-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    }
+    .about-img-wrap {
+      position: relative;
+    }
+    .about-img {
+      width: 100%;
+      height: 520px;
+      object-fit: cover;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(62,31,0,0.2);
+    }
+    .about-img-card {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      background: var(--red);
+      color: var(--cream);
+      padding: 1.5rem 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(192,57,43,0.4);
+      text-align: center;
+    }
+    .about-img-card .big { font-family: var(--ff-heading); font-size: 2.5rem; font-weight: 900; line-height: 1; }
+    .about-img-card .small { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; margin-top: 0.2rem; }
+    .about-text { }
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--brown-mid);
+      margin-bottom: 1.2rem;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    .stat {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(62,31,0,0.06);
+    }
+    .stat-num {
+      font-family: var(--ff-heading);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--red);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brown-mid);
+    }
+
+    /* ───────────────────────────────────────────
+       REVIEWS
+    ─────────────────────────────────────────── */
+    #reviews {
+      padding: 7rem 5vw;
+      background: var(--brown);
+      overflow: hidden;
+    }
+    #reviews .section-title { color: var(--cream); }
+    #reviews .section-title span { color: var(--gold); }
+    #reviews .section-label { color: var(--gold); }
+    .reviews-header { text-align: center; margin-bottom: 3.5rem; }
+    .reviews-subtext { color: rgba(255,248,231,0.6); margin-top: 0.75rem; font-size: 1rem; }
+    .reviews-track-outer {
+      position: relative;
+      overflow: hidden;
+    }
+    .reviews-track {
+      display: flex;
+      gap: 1.5rem;
+      animation: reviewScroll 30s linear infinite;
+    }
+    .reviews-track:hover { animation-play-state: paused; }
+    .review-card {
+      flex-shrink: 0;
+      width: 340px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(212,160,23,0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(6px);
+      transition: transform 0.3s var(--ease-spring), background 0.3s;
+    }
+    .review-card:hover {
+      transform: translateY(-6px);
+      background: rgba(255,255,255,0.12);
+    }
+    .review-stars {
+      color: var(--gold);
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .review-text {
+      font-size: 0.96rem;
+      line-height: 1.75;
+      color: rgba(255,248,231,0.88);
+      font-style: italic;
+      margin-bottom: 1.5rem;
+    }
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .review-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+    }
+    .review-name {
+      font-weight: 700;
+      color: var(--cream);
+      font-size: 0.9rem;
+    }
+    .review-date {
+      font-size: 0.75rem;
+      color: rgba(255,248,231,0.45);
+      margin-top: 0.1rem;
+    }
+
+    /* ───────────────────────────────────────────
+       CONTACT
+    ─────────────────────────────────────────── */
+    #contact {
+      padding: 7rem 5vw;
+      background: var(--cream);
+    }
+    .contact-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    }
+    .contact-info h3 {
+      font-family: var(--ff-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--brown);
+    }
+    .contact-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .contact-icon {
+      width: 44px; height: 44px;
+      background: var(--red);
+      color: var(--cream);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .contact-detail-text strong { display: block; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
+    .contact-detail-text span { color: var(--brown-mid); font-size: 0.95rem; line-height: 1.5; }
+    .hours-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.3rem 1.5rem;
+      margin-top: 0.5rem;
+    }
+    .hours-row { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--brown-mid); padding: 0.25rem 0; border-bottom: 1px solid rgba(62,31,0,0.08); }
+
+    /* form */
+    .contact-form { }
+    .form-title {
+      font-family: var(--ff-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--brown);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brown-mid);
+      margin-bottom: 0.4rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      border: 2px solid rgba(62,31,0,0.12);
+      border-radius: 10px;
+      background: var(--white);
+      font-family: var(--ff-body);
+      font-size: 0.95rem;
+      color: var(--brown);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.12);
+    }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-submit {
+      width: 100%;
+      padding: 1rem;
+      background: var(--red);
+      color: var(--cream);
+      border: none;
+      border-radius: 50px;
+      font-family: var(--ff-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.25s var(--ease-spring), box-shadow 0.25s;
+    }
+    .form-submit:hover {
+      background: var(--red-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(192,57,43,0.35);
+    }
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      background: rgba(212,160,23,0.1);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      margin-top: 1rem;
+      color: var(--brown);
+    }
+
+    /* ───────────────────────────────────────────
+       FOOTER
+    ─────────────────────────────────────────── */
+    footer {
+      background: #1e0e00;
+      color: rgba(255,248,231,0.55);
+      padding: 2.5rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-logo {
+      font-family: var(--ff-heading);
+      font-size: 1.4rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--cream);
+    }
+    .footer-logo span { color: var(--gold); }
+    footer p { font-size: 0.82rem; }
+    .footer-socials { display: flex; gap: 1rem; }
+    .footer-socials a {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,248,231,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      color: rgba(255,248,231,0.6);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .footer-socials a:hover { border-color: var(--gold); color: var(--gold); background: rgba(212,160,23,0.1); }
+
+    /* ───────────────────────────────────────────
+       KEYFRAMES
+    ─────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { transform: scaleY(1); opacity: 0.6; }
+      50%       { transform: scaleY(0.6); opacity: 0.2; }
+    }
+    @keyframes floatParticle {
+      0%   { opacity: 0; transform: translateY(0)   rotate(0deg) scale(0.6); }
+      10%  { opacity: 0.7; }
+      80%  { opacity: 0.5; }
+      100% { opacity: 0; transform: translateY(-110vh) rotate(360deg) scale(1.1); }
+    }
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes reviewScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ───────────────────────────────────────────
+       UTILITY
+    ─────────────────────────────────────────── */
+    .max-w { max-width: 1200px; margin: 0 auto; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════ NAV ══════════════════ -->
+  <nav id="navbar">
+    <div class="nav-logo">Slice <span>of Heaven</span></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#about">Our Story</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#contact" class="nav-cta">Reserve a Table</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ══════════════════ HERO ══════════════════ -->
+  <section id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+
+    <!-- Floating particles -->
+    <div class="particles-container" id="particles"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">🍕 Wood-Fired &bull; Handcrafted &bull; Est. 1987</div>
+      <h1 class="hero-title">
+        A Slice of<br/>
+        <em>Heaven</em>
+        in Every Bite
+      </h1>
+      <p class="hero-tagline">Wood-fired pizzas crafted with passion since 1987.<br/>Made with love, baked to perfection.</p>
+      <div class="hero-btns">
+        <a href="#menu" class="btn btn-primary">🍕 View Our Menu</a>
+        <a href="#contact" class="btn btn-outline">Reserve a Table</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll" aria-hidden="true">
+      <div class="hero-scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════ STRIP ══════════════════ -->
+  <div class="strip" aria-hidden="true">
+    <div class="strip-inner" id="stripInner">
+      <div class="strip-item"><span class="dot"></span> Imported Italian Ingredients</div>
+      <div class="strip-item"><span class="dot"></span> Hand-Tossed Dough Daily</div>
+      <div class="strip-item"><span class="dot"></span> Wood-Fired Stone Oven</div>
+      <div class="strip-item"><span class="dot"></span> Family Owned Since 1987</div>
+      <div class="strip-item"><span class="dot"></span> Gluten-Free Options Available</div>
+      <div class="strip-item"><span class="dot"></span> Fresh Mozzarella Every Morning</div>
+      <div class="strip-item"><span class="dot"></span> Dine-In &bull; Takeaway &bull; Delivery</div>
+      <!-- duplicate for seamless loop -->
+      <div class="strip-item"><span class="dot"></span> Imported Italian Ingredients</div>
+      <div class="strip-item"><span class="dot"></span> Hand-Tossed Dough Daily</div>
+      <div class="strip-item"><span class="dot"></span> Wood-Fired Stone Oven</div>
+      <div class="strip-item"><span class="dot"></span> Family Owned Since 1987</div>
+      <div class="strip-item"><span class="dot"></span> Gluten-Free Options Available</div>
+      <div class="strip-item"><span class="dot"></span> Fresh Mozzarella Every Morning</div>
+      <div class="strip-item"><span class="dot"></span> Dine-In &bull; Takeaway &bull; Delivery</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ MENU ══════════════════ -->
+  <section id="menu">
+    <div class="menu-header reveal">
+      <span class="section-label">Our Pizzas</span>
+      <h2 class="section-title">Crafted with <span>Passion</span></h2>
+      <p style="color:var(--brown-mid);margin-top:0.75rem;max-width:520px;margin-inline:auto;line-height:1.7">
+        Every pizza is made fresh to order using imported Italian flour, San Marzano tomatoes, and the finest local produce.
+      </p>
+    </div>
+
+    <div class="menu-grid">
+
+      <article class="menu-card reveal delay-1">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&auto=format&fit=crop&q=75" alt="Margherita Pizza" loading="lazy" />
+          <span class="menu-card-badge">Classic</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name">Margherita</div>
+          <div class="menu-card-desc">San Marzano tomato, fresh buffalo mozzarella, hand-torn basil, extra virgin olive oil.</div>
+          <div class="menu-card-footer">
+            <span class="menu-card-price">$14</span>
+            <button class="menu-card-order">Order Now</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="menu-card reveal delay-2">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=600&auto=format&fit=crop&q=75" alt="Pepperoni Feast" loading="lazy" />
+          <span class="menu-card-badge">Fan Favourite</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name">Pepperoni Feast</div>
+          <div class="menu-card-desc">Double-layered hand-cut pepperoni, smoked mozzarella, tomato sugo, honey drizzle.</div>
+          <div class="menu-card-footer">
+            <span class="menu-card-price">$17</span>
+            <button class="menu-card-order">Order Now</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="menu-card reveal delay-3">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&auto=format&fit=crop&q=75" alt="BBQ Chicken Pizza" loading="lazy" />
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name">BBQ Chicken</div>
+          <div class="menu-card-desc">Smoky BBQ base, pulled chicken, red onion, sweet corn, cheddar & mozzarella blend.</div>
+          <div class="menu-card-footer">
+            <span class="menu-card-price">$18</span>
+            <button class="menu-card-order">Order Now</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="menu-card reveal delay-1">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=600&auto=format&fit=crop&q=75" alt="Truffle Mushroom Pizza" loading="lazy" />
+          <span class="menu-card-badge">Chef's Pick</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name">Truffle Mushroom</div>
+          <div class="menu-card-desc">White truffle cream, wild mushroom medley, gruyère, thyme, finished with black truffle oil.</div>
+          <div class="menu-card-footer">
+            <span class="menu-card-price">$22</span>
+            <button class="menu-card-order">Order Now</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="menu-card reveal delay-2">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&auto=format&fit=crop&q=75" alt="Hawaiian Pizza" loading="lazy" />
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name">Hawaiian</div>
+          <div class="menu-card-desc">Classic tomato base, smoked ham, caramelised pineapple, mozzarella, jalapeño honey.</div>
+          <div class="menu-card-footer">
+            <span class="menu-card-price">$16</span>
+            <button class="menu-card-order">Order Now</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="menu-card reveal delay-3">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600&auto=format&fit=crop&q=75" alt="Meat Lovers Pizza" loading="lazy" />
+          <span class="menu-card-badge">Best Seller</span>
+        </div>
+        <div class="menu-card-body">
+          <div class="menu-card-name">Meat Lovers</div>
+          <div class="menu-card-desc">Pepperoni, Italian sausage, crispy bacon, ham, smoked mozzarella, rich tomato sugo.</div>
+          <div class="menu-card-footer">
+            <span class="menu-card-price">$21</span>
+            <button class="menu-card-order">Order Now</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ ABOUT ══════════════════ -->
+  <section id="about">
+    <div class="about-inner max-w">
+      <div class="about-img-wrap reveal-left">
+        <img class="about-img"
+          src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&q=80"
+          alt="Slice of Heaven pizzeria interior" loading="lazy" />
+        <div class="about-img-card">
+          <div class="big">35+</div>
+          <div class="small">Years of<br/>Tradition</div>
+        </div>
+      </div>
+      <div class="about-text reveal-right">
+        <span class="section-label">Our Story</span>
+        <h2 class="section-title">A Family Recipe<br/>Worth <span>Sharing</span></h2>
+        <p style="margin-top:1.25rem">
+          In 1987, Nonna Rosa carried her grandfather's pizza recipe from Naples to our neighbourhood and never looked back. What started as a tiny corner kitchen has grown into a beloved institution — but the soul has never changed.
+        </p>
+        <p>
+          Every morning we hand-stretch our dough using the same three-generation recipe. Our San Marzano tomatoes are imported directly from the volcanic slopes of Mount Vesuvius. Our wood-fired oven — the original one, still burning — reaches 485 °C to give you that perfect charred crust every single time.
+        </p>
+        <p>
+          Come hungry. Leave happy. That's the Slice of Heaven promise.
+        </p>
+
+        <div class="about-stats">
+          <div class="stat">
+            <span class="stat-num">485°</span>
+            <span class="stat-label">Oven Temp</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">3</span>
+            <span class="stat-label">Generations</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">50K+</span>
+            <span class="stat-label">Pizzas Served</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ REVIEWS ══════════════════ -->
+  <section id="reviews">
+    <div class="reviews-header reveal">
+      <span class="section-label">What People Say</span>
+      <h2 class="section-title">Loved by <span>Thousands</span></h2>
+      <p class="reviews-subtext">Don't take our word for it — take theirs.</p>
+    </div>
+
+    <div class="reviews-track-outer">
+      <div class="reviews-track" id="reviewsTrack">
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The Truffle Mushroom pizza is an absolute revelation. I've eaten at pizzerias across Italy and this holds its own. Incredible flavour, perfect crust."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=11" alt="Sarah M." />
+            <div><div class="review-name">Sarah M.</div><div class="review-date">March 2024</div></div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Came for a birthday dinner and the staff made us feel like family. The Meat Lovers was insane — layers upon layers of flavour. We'll be back every week!"</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=32" alt="James R." />
+            <div><div class="review-name">James R.</div><div class="review-date">January 2024</div></div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The wood-fired crust is unlike anything else in the city. Crispy on the outside, pillowy inside. Nonna Rosa's recipe is truly a gift to the world."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=47" alt="Priya K." />
+            <div><div class="review-name">Priya K.</div><div class="review-date">February 2024</div></div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Best Margherita in town. Simple, perfect, honest. You can taste the quality in every single bite. This is what pizza should always taste like."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=5" alt="Marco T." />
+            <div><div class="review-name">Marco T.</div><div class="review-date">April 2024</div></div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Took my whole family here for Sunday dinner. Even the picky kids devoured the Hawaiian. The atmosphere is warm and the service is genuinely lovely."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=23" alt="Claire H." />
+            <div><div class="review-name">Claire H.</div><div class="review-date">March 2024</div></div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"I ordered the BBQ Chicken and it was mind-blowing. The smoky BBQ base paired with that honey drizzle — I'm still thinking about it three weeks later."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=38" alt="Dan W." />
+            <div><div class="review-name">Dan W.</div><div class="review-date">February 2024</div></div>
+          </div>
+        </div>
+
+        <!-- Duplicate set for seamless loop -->
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The Truffle Mushroom pizza is an absolute revelation. I've eaten at pizzerias across Italy and this holds its own. Incredible flavour, perfect crust."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=11" alt="Sarah M." />
+            <div><div class="review-name">Sarah M.</div><div class="review-date">March 2024</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Came for a birthday dinner and the staff made us feel like family. The Meat Lovers was insane — layers upon layers of flavour. We'll be back every week!"</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=32" alt="James R." />
+            <div><div class="review-name">James R.</div><div class="review-date">January 2024</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The wood-fired crust is unlike anything else in the city. Crispy on the outside, pillowy inside. Nonna Rosa's recipe is truly a gift to the world."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=47" alt="Priya K." />
+            <div><div class="review-name">Priya K.</div><div class="review-date">February 2024</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Best Margherita in town. Simple, perfect, honest. You can taste the quality in every single bite. This is what pizza should always taste like."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=5" alt="Marco T." />
+            <div><div class="review-name">Marco T.</div><div class="review-date">April 2024</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Took my whole family here for Sunday dinner. Even the picky kids devoured the Hawaiian. The atmosphere is warm and the service is genuinely lovely."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=23" alt="Claire H." />
+            <div><div class="review-name">Claire H.</div><div class="review-date">March 2024</div></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"I ordered the BBQ Chicken and it was mind-blowing. The smoky BBQ base paired with that honey drizzle — I'm still thinking about it three weeks later."</p>
+          <div class="review-author">
+            <img class="review-avatar" src="https://i.pravatar.cc/80?img=38" alt="Dan W." />
+            <div><div class="review-name">Dan W.</div><div class="review-date">February 2024</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ CONTACT ══════════════════ -->
+  <section id="contact">
+    <div class="contact-inner">
+
+      <div class="reveal-left">
+        <span class="section-label">Find Us</span>
+        <h2 class="section-title">Come <span>Visit</span></h2>
+
+        <div style="height:1.5rem"></div>
+
+        <div class="contact-detail">
+          <div class="contact-icon">📍</div>
+          <div class="contact-detail-text">
+            <strong>Address</strong>
+            <span>42 Napoli Lane, Little Italy<br/>New York, NY 10013</span>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-icon">📞</div>
+          <div class="contact-detail-text">
+            <strong>Phone</strong>
+            <span>+1 (212) 555-0142</span>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-detail-text">
+            <strong>Email</strong>
+            <span>hello@sliceofheaven.com</span>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-icon">🕐</div>
+          <div class="contact-detail-text">
+            <strong>Opening Hours</strong>
+            <div class="hours-grid">
+              <div class="hours-row"><span>Mon–Thu</span><span>12pm – 10pm</span></div>
+              <div class="hours-row"><span>Friday</span><span>12pm – 11pm</span></div>
+              <div class="hours-row"><span>Saturday</span><span>11am – 11pm</span></div>
+              <div class="hours-row"><span>Sunday</span><span>11am – 9pm</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-right">
+        <h3 class="form-title">Reserve a Table</h3>
+        <form id="reservationForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input type="text" id="fname" placeholder="Rosa" required />
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input type="text" id="lname" placeholder="Esposito" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="rosa@email.com" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" placeholder="+1 (212) 555-0000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Date</label>
+              <input type="date" id="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Time</label>
+              <select id="time">
+                <option>12:00 PM</option>
+                <option>1:00 PM</option>
+                <option>2:00 PM</option>
+                <option>6:00 PM</option>
+                <option>7:00 PM</option>
+                <option selected>7:30 PM</option>
+                <option>8:00 PM</option>
+                <option>8:30 PM</option>
+                <option>9:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="guests">Number of Guests</label>
+            <select id="guests">
+              <option>1 Guest</option>
+              <option>2 Guests</option>
+              <option selected>3–4 Guests</option>
+              <option>5–6 Guests</option>
+              <option>7–8 Guests</option>
+              <option>Large Party (9+)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="notes">Special Requests</label>
+            <textarea id="notes" placeholder="Allergies, dietary requirements, occasion…"></textarea>
+          </div>
+          <button type="submit" class="form-submit">Reserve My Table 🍕</button>
+        </form>
+        <div class="form-success" id="formSuccess">
+          🎉 <strong>Reservation received!</strong> We'll confirm your table within 2 hours. See you soon!
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ FOOTER ══════════════════ -->
+  <footer>
+    <div class="footer-logo">Slice <span>of Heaven</span></div>
+    <p>© 2024 Slice of Heaven Pizzeria. Made with love in New York.</p>
+    <div class="footer-socials">
+      <a href="#" aria-label="Instagram">📸</a>
+      <a href="#" aria-label="Facebook">📘</a>
+      <a href="#" aria-label="TikTok">🎵</a>
+    </div>
+  </footer>
+
+  <!-- ══════════════════ SCRIPTS ══════════════════ -->
+  <script>
+    /* ─── Navbar scroll ─── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ─── Hamburger ─── */
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      navLinks.classList.toggle('mobile-open');
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        navLinks.classList.remove('mobile-open');
+      });
+    });
+
+    /* ─── Parallax hero ─── */
+    const heroBg = document.getElementById('heroBg');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      heroBg.style.transform = `scale(1.1) translateY(${y * 0.35}px)`;
+    }, { passive: true });
+
+    /* ─── Scroll reveal (Intersection Observer) ─── */
+    const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    /* ─── Floating ingredient particles ─── */
+    const EMOJIS = ['🍕','🧀','🫒','🍅','🌿','🧄','🫑','🌶️','🍄','🫙'];
+    const container = document.getElementById('particles');
+    function spawnParticle() {
+      const el = document.createElement('div');
+      el.className = 'particle';
+      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      const leftPct = Math.random() * 100;
+      const duration = 7 + Math.random() * 10;
+      const delay    = Math.random() * 4;
+      const size     = 1 + Math.random() * 1.2;
+      el.style.cssText = `
+        left: ${leftPct}%;
+        bottom: -60px;
+        font-size: ${size}rem;
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+      `;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), (duration + delay + 1) * 1000);
+    }
+    // Spawn initial burst
+    for (let i = 0; i < 12; i++) spawnParticle();
+    // Continuous spawn
+    setInterval(spawnParticle, 1200);
+
+    /* ─── Menu card "Order Now" feedback ─── */
+    document.querySelectorAll('.menu-card-order').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const original = this.textContent;
+        this.textContent = '✓ Added!';
+        this.style.background = 'var(--gold)';
+        this.style.color = 'var(--brown)';
+        setTimeout(() => {
+          this.textContent = original;
+          this.style.background = '';
+          this.style.color = '';
+        }, 1800);
+      });
+    });
+
+    /* ─── Reservation form ─── */
+    const form    = document.getElementById('reservationForm');
+    const success = document.getElementById('formSuccess');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.style.display = 'none';
+      success.style.display = 'block';
+    });
+
+    /* ─── Set min date on date input ─── */
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+  </script>
+
+</body>
+</html>
